@@ -24,5 +24,6 @@ Volledig buildless: één `index.html` met canvas + vanilla JS, een service work
 (`sw.js`) voor offline gebruik, een web-app-manifest en een SVG-icoon. Geen
 dependencies, geen buildstap. Tabitha is een inline SVG-illustratie.
 
-> De SRO-huisstijl (logo en kleuren) is hier benaderd met een oranje SRO-wordmark.
-> Voor een exacte match kan het officiële logo/kleurpalet worden ingevoegd.
+De SRO-huisstijl is overgenomen van sro.nl: het officiële SRO-logo (ingesloten
+als data-URI zodat het offline werkt) en de merkkleuren marineblauw `#202868`
+en cyaan `#0098e0`.

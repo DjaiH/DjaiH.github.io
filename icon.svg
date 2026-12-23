@@ -27,7 +27,7 @@
   </g>
   <!-- SRO tag -->
   <g>
-    <rect x="178" y="446" width="156" height="44" rx="12" fill="#ff7a00"/>
+    <rect x="178" y="446" width="156" height="44" rx="12" fill="#202868"/>
     <text x="256" y="478" font-family="system-ui,Segoe UI,sans-serif" font-size="30" font-weight="900" fill="#ffffff" text-anchor="middle">SRO</text>
   </g>
 </svg>
