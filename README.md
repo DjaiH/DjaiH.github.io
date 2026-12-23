@@ -14,7 +14,6 @@ desktop (klikken) en mobiel (tikken), en is te installeren als app (PWA) zodat
 het ook offline werkt.
 
 - 🧒 **Tik** = kindje redden (+punten, combo stijgt)
-- ⭐ **Goudkindje** = zeldzaam bonuskindje, flink extra punten
 - 🦈 **Haai** = níet aanraken — één tik en de dienst is voorbij!
 - ⏱️ **60 seconden** — overleef de dienst en red zo veel mogelijk kindjes
 - 🎉 Haal de finish en je krijgt de beloning via de QR-code
