@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v5: SRO Kerst Reddingsactie — curlier/stronger Tabitha, prettier santa hats, CEO promotion on win 🎄 -->
+<!-- v7: SRO Kerst Reddingsactie — revert Tabitha to smooth-haired design (keep pretty hats, CEO promo, dev reset) 🎄 -->
 <html lang="nl">
 <head>
 <meta charset="utf-8">
@@ -79,6 +79,11 @@
   .promo .ptxt .nm{color:#8fe0ff; font-weight:800;}
   .promo .ceo{display:inline-block; background:#ffd36b; color:#1b1b2e; font-weight:900;
     font-size:12px; letter-spacing:1.5px; padding:2px 8px; border-radius:6px;}
+  .devreset{margin-top:4px; font:inherit; font-size:11px; font-weight:600; color:#9fb6c9;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:8px;
+    padding:5px 10px; cursor:pointer; opacity:.65;}
+  .devreset:hover{opacity:.9;}
+  .devreset:active{transform:translateY(1px);}
   .foot{flex:0 0 auto; text-align:center; font-size:11px; opacity:.5; padding:0 0 8px;}
   .flash{animation:flash .4s ease;}
   @keyframes flash{0%{filter:brightness(1.8)}100%{filter:brightness(1)}}
@@ -101,28 +106,24 @@
     <canvas id="c"></canvas>
 
     <div class="overlay" id="startScreen">
-      <!-- Tabitha — badjuf / lifeguard on duty (curly hair, strong build) -->
+      <!-- Tabitha — badjuf / lifeguard on duty -->
       <svg class="tabitha" viewBox="0 0 200 200" role="img" aria-label="Badjuf Tabitha">
         <defs><clipPath id="cir"><circle cx="100" cy="100" r="90"/></clipPath></defs>
         <circle cx="100" cy="100" r="93" fill="#0e3a5c"/>
         <g clip-path="url(#cir)">
           <rect x="0" y="0" width="200" height="200" fill="#eaf6ff"/>
-          <!-- strong broad shoulders (lifeguard red) -->
-          <path d="M6,200 C12,148 40,136 72,136 L128,136 C160,136 188,148 194,200 Z" fill="#d6263a"/>
-          <ellipse cx="40" cy="156" rx="28" ry="24" fill="#d6263a"/>
-          <ellipse cx="160" cy="156" rx="28" ry="24" fill="#d6263a"/>
-          <ellipse cx="38" cy="150" rx="13" ry="10" fill="#e8495b" opacity=".5"/>
-          <ellipse cx="162" cy="150" rx="13" ry="10" fill="#e8495b" opacity=".5"/>
+          <!-- long dark hair behind -->
+          <path d="M54,88 Q42,172 86,182 L114,182 Q158,172 146,88 Q152,44 100,40 Q48,44 54,88 Z" fill="#241d1a"/>
+          <!-- lifeguard top (red) -->
+          <path d="M34,200 Q52,150 100,150 Q148,150 166,200 Z" fill="#d6263a"/>
           <!-- white cross badge on chest -->
-          <g fill="#ffffff"><rect x="94" y="160" width="12" height="30" rx="2"/><rect x="85" y="169" width="30" height="12" rx="2"/></g>
-          <!-- strong neck -->
-          <rect x="87" y="116" width="26" height="36" rx="11" fill="#e9b892"/>
-          <!-- back curly hair mass -->
-          <path d="M48,98 Q38,170 90,178 L110,178 Q162,170 152,98 Q158,38 100,34 Q42,38 48,98 Z" fill="#241d1a"/>
+          <g fill="#ffffff"><rect x="94" y="170" width="12" height="30" rx="2"/><rect x="85" y="179" width="30" height="12" rx="2"/></g>
+          <!-- neck -->
+          <rect x="90" y="120" width="20" height="34" rx="9" fill="#e9b892"/>
           <!-- head -->
           <ellipse cx="100" cy="98" rx="33" ry="37" fill="#f3c9a8"/>
           <!-- ears -->
-          <circle cx="67" cy="100" r="6" fill="#f3c9a8"/><circle cx="133" cy="100" r="6" fill="#f3c9a8"/>
+          <circle cx="68" cy="100" r="6" fill="#f3c9a8"/><circle cx="132" cy="100" r="6" fill="#f3c9a8"/>
           <!-- cheeks -->
           <circle cx="80" cy="112" r="6" fill="#f3a2a0" opacity=".45"/><circle cx="120" cy="112" r="6" fill="#f3a2a0" opacity=".45"/>
           <!-- eyes -->
@@ -135,16 +136,8 @@
           <path d="M100,100 Q103,110 99,112" stroke="#d9a07c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
           <!-- smile -->
           <path d="M86,118 Q100,130 114,118" stroke="#b5592f" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <!-- curls framing the face -->
-          <g fill="#241d1a">
-            <circle cx="66" cy="74" r="11"/><circle cx="59" cy="92" r="12"/><circle cx="57" cy="112" r="12"/><circle cx="62" cy="131" r="11"/><circle cx="72" cy="147" r="10"/>
-            <circle cx="134" cy="74" r="11"/><circle cx="141" cy="92" r="12"/><circle cx="143" cy="112" r="12"/><circle cx="138" cy="131" r="11"/><circle cx="128" cy="147" r="10"/>
-            <circle cx="80" cy="61" r="12"/><circle cx="100" cy="57" r="13"/><circle cx="120" cy="61" r="12"/>
-            <circle cx="78" cy="78" r="9"/><circle cx="92" cy="74" r="9"/><circle cx="108" cy="74" r="9"/><circle cx="122" cy="78" r="9"/>
-          </g>
-          <g fill="#3b2f2a" opacity=".55">
-            <circle cx="61" cy="90" r="4"/><circle cx="58" cy="110" r="4"/><circle cx="139" cy="90" r="4"/><circle cx="142" cy="110" r="4"/><circle cx="100" cy="56" r="4.5"/>
-          </g>
+          <!-- front fringe -->
+          <path d="M66,92 Q68,60 100,57 Q132,60 134,92 Q120,76 100,76 Q80,76 66,92 Z" fill="#241d1a"/>
           <!-- santa hat (fluffy, tilted) -->
           <g transform="rotate(-14 100 58)">
             <path d="M60,64 Q88,16 156,40 Q150,46 150,52 Q116,48 86,70 Z" fill="#d6263a"/>
@@ -153,7 +146,7 @@
             <circle cx="157" cy="40" r="11" fill="#ffffff"/><circle cx="160" cy="43" r="5" fill="#e9eef5"/>
           </g>
           <!-- whistle on a cord -->
-          <path d="M90,150 L108,176 M118,150 L108,176" stroke="#2b2b2b" stroke-width="2" fill="none"/>
+          <path d="M92,150 L108,176 M118,150 L108,176" stroke="#2b2b2b" stroke-width="2" fill="none"/>
           <circle cx="110" cy="180" r="7" fill="#0098e0" stroke="#fff" stroke-width="2"/>
         </g>
         <circle cx="100" cy="100" r="90" fill="none" stroke="#0098e0" stroke-width="7"/>
@@ -167,6 +160,7 @@
       </div>
       <button class="play" id="startBtn">Start de reddingsactie</button>
       <div class="best" id="bestStart"></div>
+      <button class="devreset" id="hardReset" title="Cache + service worker wissen en opnieuw laden">🔄 Hard reset (dev)</button>
     </div>
 
     <div class="overlay hidden" id="endScreen">
@@ -198,8 +192,8 @@
             <path d="M95,142 L105,142 L100,151 Z" fill="#0077b3"/>
             <!-- neck -->
             <rect x="87" y="114" width="26" height="32" rx="11" fill="#e9b892"/>
-            <!-- curly hair back -->
-            <path d="M48,98 Q38,170 90,178 L110,178 Q162,170 152,98 Q158,38 100,34 Q42,38 48,98 Z" fill="#241d1a"/>
+            <!-- long dark hair behind -->
+            <path d="M54,88 Q42,172 86,182 L114,182 Q158,172 146,88 Q152,44 100,40 Q48,44 54,88 Z" fill="#241d1a"/>
             <!-- head -->
             <ellipse cx="100" cy="98" rx="33" ry="37" fill="#f3c9a8"/>
             <circle cx="67" cy="100" r="6" fill="#f3c9a8"/><circle cx="133" cy="100" r="6" fill="#f3c9a8"/>
@@ -210,13 +204,8 @@
             <path d="M105,88 Q112,84 119,88" stroke="#241d1a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
             <path d="M100,100 Q103,110 99,112" stroke="#d9a07c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
             <path d="M86,118 Q100,131 114,118" stroke="#b5592f" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <!-- curls -->
-            <g fill="#241d1a">
-              <circle cx="66" cy="74" r="11"/><circle cx="59" cy="92" r="12"/><circle cx="57" cy="112" r="12"/><circle cx="62" cy="131" r="11"/><circle cx="72" cy="147" r="10"/>
-              <circle cx="134" cy="74" r="11"/><circle cx="141" cy="92" r="12"/><circle cx="143" cy="112" r="12"/><circle cx="138" cy="131" r="11"/><circle cx="128" cy="147" r="10"/>
-              <circle cx="80" cy="61" r="12"/><circle cx="100" cy="57" r="13"/><circle cx="120" cy="61" r="12"/>
-              <circle cx="78" cy="78" r="9"/><circle cx="92" cy="74" r="9"/><circle cx="108" cy="74" r="9"/><circle cx="122" cy="78" r="9"/>
-            </g>
+            <!-- front fringe -->
+            <path d="M66,92 Q68,60 100,57 Q132,60 134,92 Q120,76 100,76 Q80,76 66,92 Z" fill="#241d1a"/>
             <!-- santa hat -->
             <g transform="rotate(-14 100 58)">
               <path d="M60,64 Q88,16 156,40 Q150,46 150,52 Q116,48 86,70 Z" fill="#d6263a"/>
@@ -520,6 +509,25 @@
   $('againBtn').addEventListener('click', startGame);
 
   function showBest(){ const b=getBest(); bestStart.textContent=b>0?('Record: '+b):''; }
+
+  // dev hard reset: wipe caches + service worker + saved data, then reload fresh
+  $('hardReset').addEventListener('click', async (ev)=>{
+    const btn=ev.currentTarget;
+    if(!confirm('Hard reset: cache, service worker en opgeslagen record wissen en opnieuw laden?')) return;
+    btn.textContent='⏳ Resetten…'; btn.disabled=true;
+    try{
+      if('serviceWorker' in navigator){
+        const regs=await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r=>r.unregister()));
+      }
+      if('caches' in window){
+        const keys=await caches.keys();
+        await Promise.all(keys.map(k=>caches.delete(k)));
+      }
+      try{ localStorage.clear(); }catch(e){}
+    }catch(e){}
+    location.reload();
+  });
 
   resize(); initSnow(); showBest(); updateHud();
   requestAnimationFrame(loop);
