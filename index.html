@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v7: SRO Kerst Reddingsactie — revert Tabitha to smooth-haired design (keep pretty hats, CEO promo, dev reset) 🎄 -->
+<!-- v8: SRO Kerst Reddingsactie — fix CEO Tabitha suit (visible, slim shoulders), swap promo/reward cards 🎄 -->
 <html lang="nl">
 <head>
 <meta charset="utf-8">
@@ -167,11 +167,6 @@
       <h2 id="endTitle">Dienst voorbij!</h2>
       <div class="score-big" id="finalScore">0</div>
       <p id="endMsg"></p>
-      <div class="reward" id="reward">
-        <div class="big">🎉 Gefeliciteerd! 🎉</div>
-        <div class="qr">📱▦</div>
-        <div class="msg">Zoek onder de <b>QR-code</b> naar je beloning!</div>
-      </div>
       <div class="promo" id="promo">
         <!-- Tabitha promoted: business blazer + tie, gold ring -->
         <svg viewBox="0 0 200 200" role="img" aria-label="Tabitha, CEO">
@@ -179,21 +174,20 @@
           <circle cx="100" cy="100" r="93" fill="#0e3a5c"/>
           <g clip-path="url(#cir2)">
             <rect x="0" y="0" width="200" height="200" fill="#eaf6ff"/>
-            <!-- navy blazer -->
-            <path d="M6,200 C12,148 40,136 72,136 L128,136 C160,136 188,148 194,200 Z" fill="#202868"/>
-            <ellipse cx="40" cy="156" rx="28" ry="24" fill="#202868"/>
-            <ellipse cx="160" cy="156" rx="28" ry="24" fill="#202868"/>
-            <!-- white shirt V + lapels -->
-            <path d="M78,138 L100,180 L122,138 Z" fill="#ffffff"/>
-            <path d="M78,138 L100,180 L86,140 Z" fill="#171d4e"/>
-            <path d="M122,138 L100,180 L114,140 Z" fill="#171d4e"/>
-            <!-- cyan tie -->
-            <path d="M100,142 L94,151 L100,188 L106,151 Z" fill="#0098e0"/>
-            <path d="M95,142 L105,142 L100,151 Z" fill="#0077b3"/>
-            <!-- neck -->
-            <rect x="87" y="114" width="26" height="32" rx="11" fill="#e9b892"/>
             <!-- long dark hair behind -->
             <path d="M54,88 Q42,172 86,182 L114,182 Q158,172 146,88 Q152,44 100,40 Q48,44 54,88 Z" fill="#241d1a"/>
+            <!-- navy blazer (slim shoulders, drawn over the hair) -->
+            <path d="M26,200 C32,156 56,147 84,147 L116,147 C144,147 168,156 174,200 Z" fill="#202868"/>
+            <!-- white shirt V -->
+            <path d="M82,147 L100,190 L118,147 Z" fill="#ffffff"/>
+            <!-- blazer lapels -->
+            <path d="M82,147 L100,190 L92,148 Z" fill="#1a2156"/>
+            <path d="M118,147 L100,190 L108,148 Z" fill="#1a2156"/>
+            <!-- cyan tie -->
+            <path d="M96,148 L104,148 L102,156 L98,156 Z" fill="#0077b3"/>
+            <path d="M98,156 L102,156 L105,182 L100,190 L95,182 Z" fill="#0098e0"/>
+            <!-- neck -->
+            <rect x="87" y="114" width="26" height="32" rx="11" fill="#e9b892"/>
             <!-- head -->
             <ellipse cx="100" cy="98" rx="33" ry="37" fill="#f3c9a8"/>
             <circle cx="67" cy="100" r="6" fill="#f3c9a8"/><circle cx="133" cy="100" r="6" fill="#f3c9a8"/>
@@ -217,6 +211,11 @@
           <circle cx="100" cy="100" r="90" fill="none" stroke="#ffd36b" stroke-width="7"/>
         </svg>
         <div class="ptxt">🏆 <b>Promotie!</b> Badjuf <span class="nm">Tabitha</span> is per direct <span class="ceo">CEO</span> van SRO! 🎉</div>
+      </div>
+      <div class="reward" id="reward">
+        <div class="big">🎉 Gefeliciteerd! 🎉</div>
+        <div class="qr">📱▦</div>
+        <div class="msg">Zoek onder de <b>QR-code</b> naar je beloning!</div>
       </div>
       <div class="best" id="bestEnd"></div>
       <button class="play" id="againBtn">Nog een keer!</button>
