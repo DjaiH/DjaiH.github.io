@@ -1,11 +1,7 @@
 /* Service worker — caches the app shell so it runs fully offline after the first visit.
    Bump CACHE when you change index.html so clients pick up the new version. */
-const CACHE = 'mini-game-hub-v38';
-const ASSETS = [
-  './', './index.html', './manifest.json', './icon.svg',
-  './css/styles.css',
-  './js/core.js', './js/game-clicker.js', './js/game-dungeon.js', './js/game-puzzle.js', './js/sw-register.js',
-];
+const CACHE = 'sro-kerst-redding-v2';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

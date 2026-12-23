@@ -1,161 +1,544 @@
 <!DOCTYPE html>
-<!--
-  ╔══════════════════════════════════════════════════════════════╗
-  ║  MINI GAME HUB  –  Offline HTML game collection               ║
-  ║  Static, buildless, no external dependencies.                 ║
-  ║  Structure:                                                   ║
-  ║    css/styles.css      – shared styles                        ║
-  ║    js/core.js          – shared engine (save, router, UI…)    ║
-  ║    js/game-*.js         – one file per game module            ║
-  ║    js/sw-register.js    – service-worker registration         ║
-  ║  Plain <script> tags (no modules) so it also runs on file://. ║
-  ║  Host on GitHub Pages / any static host, or open index.html.  ║
-  ╚══════════════════════════════════════════════════════════════╝
--->
-<html lang="en">
+<!-- v2: SRO Kerst Reddingsactie — santa-hat kids, gift heart-restore, screen shake, auto-pause 🎄 -->
+<html lang="nl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0f0f13">
-<meta name="apple-mobile-web-app-title" content="Mini Game Hub">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0a2a43">
+<title>SRO Kerst Reddingsactie 🎄</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
-<title>Mini Game Hub</title>
-<!-- v38: endless gold sink — Royal Treasury (uncapped +1% XP/level, escalating coin cost) -->
-<link rel="stylesheet" href="css/styles.css">
+<style>
+  :root{
+    --sro:#ff7a00; --sro-dark:#e85d00;
+    --xmas-red:#d6263a; --xmas-green:#1f9e5a;
+    --pool:#0a2a43; --pool2:#124e78;
+    --ink:#0a2a43; --paper:#f7fbff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    background:radial-gradient(130% 100% at 50% 0%, #1b4a6e 0%, #0a2a43 55%, #06182a 100%);
+    color:var(--paper); overflow:hidden; touch-action:manipulation;
+    display:flex; align-items:center; justify-content:center;
+    min-height:100dvh;
+  }
+  #wrap{
+    position:relative; width:min(100vw,480px); height:min(100dvh,860px);
+    display:flex; flex-direction:column;
+  }
+  header{
+    padding:10px 14px 6px; text-align:center; flex:0 0 auto; z-index:5;
+  }
+  .brand{
+    display:inline-flex; align-items:center; gap:8px;
+    font-weight:800; letter-spacing:.5px;
+  }
+  .brand .logo{
+    background:var(--sro); color:#fff; font-weight:900;
+    padding:3px 9px; border-radius:8px; font-size:15px;
+    box-shadow:0 2px 0 var(--sro-dark);
+  }
+  .brand .sub{font-size:13px; opacity:.85; font-weight:600;}
+  h1{margin:6px 0 2px; font-size:20px; line-height:1.15;}
+  h1 .acc{color:var(--sro);}
+  .hud{
+    display:flex; justify-content:space-between; align-items:center;
+    gap:8px; margin-top:8px; font-weight:700; font-size:15px;
+  }
+  .hud .box{
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14);
+    border-radius:10px; padding:5px 10px; min-width:64px; text-align:center;
+  }
+  .hud .lives{color:var(--xmas-red); letter-spacing:2px; font-size:18px;}
+  .combo{color:var(--sro); font-variant-numeric:tabular-nums;}
+  #stage{position:relative; flex:1 1 auto; margin:8px 10px 10px; }
+  canvas{
+    position:absolute; inset:0; width:100%; height:100%;
+    border-radius:18px; display:block;
+    box-shadow:0 10px 40px rgba(0,0,0,.45), inset 0 0 0 3px rgba(255,255,255,.07);
+    cursor:crosshair; touch-action:none;
+  }
+  .overlay{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center;
+    gap:14px; padding:24px; z-index:20;
+    background:linear-gradient(180deg, rgba(6,24,42,.78), rgba(6,24,42,.92));
+    border-radius:18px; backdrop-filter:blur(3px);
+  }
+  .overlay.hidden{display:none;}
+  .overlay h2{margin:0; font-size:26px;}
+  .overlay p{margin:0; max-width:300px; opacity:.92; line-height:1.5; font-size:15px;}
+  .legend{display:flex; gap:18px; justify-content:center; flex-wrap:wrap; font-size:14px;}
+  .legend div{display:flex; flex-direction:column; align-items:center; gap:2px;}
+  .legend .em{font-size:30px;}
+  button.play{
+    font:inherit; font-weight:800; font-size:18px; color:#fff; cursor:pointer;
+    background:linear-gradient(180deg,var(--sro),var(--sro-dark));
+    border:none; border-radius:14px; padding:13px 30px;
+    box-shadow:0 6px 0 #b84a00, 0 8px 20px rgba(0,0,0,.4);
+    transition:transform .05s ease;
+  }
+  button.play:active{transform:translateY(4px); box-shadow:0 2px 0 #b84a00;}
+  .score-big{font-size:46px; font-weight:900; color:var(--sro); margin:2px 0;}
+  .best{font-size:14px; opacity:.85;}
+  .foot{flex:0 0 auto; text-align:center; font-size:11px; opacity:.5; padding:0 0 8px;}
+  .flash{animation:flash .4s ease;}
+  @keyframes flash{0%{filter:brightness(2)}100%{filter:brightness(1)}}
+</style>
 </head>
 <body>
-<div id="app">
-  <!-- HUD (shown in all game screens) -->
-  <div id="hud" class="hidden">
-    <button id="hud-back" aria-label="Back">←</button>
-    <span id="hud-title"></span>
-    <span id="hud-save" title="Saving…">💾</span>
-    <button id="hud-info" class="hidden" aria-label="How to play">ℹ️</button>
-  </div>
-
-  <!-- MENU SCREEN -->
-  <div id="screen-menu" class="screen">
-    <div class="menu-header">
-      <h1>🎮 Mini Game Hub</h1>
-      <p>Offline idle games — your progress is saved</p>
+<div id="wrap">
+  <header>
+    <div class="brand"><span class="logo">SRO</span><span class="sub">Zwembad · Kersteditie 🎄</span></div>
+    <h1>De grote <span class="acc">Kerst&shy;reddings&shy;actie</span></h1>
+    <div class="hud">
+      <div class="box" id="score">0</div>
+      <div class="box combo" id="combo">x1</div>
+      <div class="box lives" id="lives">❤❤❤</div>
     </div>
+  </header>
 
-    <div class="menu-section-title">Games</div>
+  <div id="stage">
+    <canvas id="c"></canvas>
 
-    <button class="game-card" onclick="Router.go('clicker')">
-      <span class="game-card-icon">🍪</span>
-      <div class="game-card-info">
-        <div class="game-card-title">Cookie Clicker</div>
-        <div class="game-card-desc">Tap, build, research, and ascend. Sugar lumps, tech tree & synergies await.</div>
-        <div class="game-card-meta" id="card-meta-clicker">New game</div>
+    <div class="overlay" id="startScreen">
+      <h2>🏊 Red de kindjes!</h2>
+      <p>Kindjes dreigen te verdrinken in het SRO-zwembad. Tik ze aan om ze te redden — maar <b>pas op voor de Gymsharks!</b></p>
+      <div class="legend">
+        <div><span class="em">🧒</span><span>Tik = redden</span></div>
+        <div><span class="em">🦈</span><span>Gymshark = mijden</span></div>
+        <div><span class="em">🎁</span><span>Bonus!</span></div>
       </div>
-      <span class="game-card-arrow">›</span>
-    </button>
-
-    <button class="game-card" onclick="Router.go('dungeon')">
-      <span class="game-card-icon">⚔️</span>
-      <div class="game-card-info">
-        <div class="game-card-title">Idle Realm</div>
-        <div class="game-card-desc">Train combat & gathering skills, smith gear, cook food, and grind to 99. One action at a time — a long idle skiller.</div>
-        <div class="game-card-meta" id="card-meta-dungeon">New game</div>
-      </div>
-      <span class="game-card-arrow">›</span>
-    </button>
-
-    <button class="game-card" onclick="Router.go('puzzle')">
-      <span class="game-card-icon">🧩</span>
-      <div class="game-card-info">
-        <div class="game-card-title">Enigma Puzzles</div>
-        <div class="game-card-desc">Three logic puzzles — Nonogram, Lights Out & Minesweeper. Each solve earns ✦ Enigma Shards to spend on special upgrades in the other games.</div>
-        <div class="game-card-meta" id="card-meta-puzzle">New game</div>
-      </div>
-      <span class="game-card-arrow">›</span>
-    </button>
-
-    <p class="center" style="margin-top:10px;font-size:13px"><span class="text-accent" id="menu-shards">✦ 0 Enigma Shards</span></p>
-
-    <div class="menu-section-title" style="margin-top:8px">Collection</div>
-    <div class="menu-btn-row">
-      <button class="menu-btn" onclick="Router.go('achievements')">
-        <span class="btn-icon">🏆</span>Achievements
-      </button>
-      <button class="menu-btn" onclick="Router.go('save')">
-        <span class="btn-icon">💾</span>Save / Load
-      </button>
-      <button class="menu-btn" onclick="Router.go('settings')">
-        <span class="btn-icon">⚙️</span>Settings
-      </button>
-      <button class="menu-btn" onclick="menuHardRefresh()">
-        <span class="btn-icon">🔄</span>Hard Refresh
-      </button>
-    </div>
-    <p class="center text-muted" style="font-size:11px;margin-top:8px">Hard Refresh fetches the latest version — your saved progress is kept.</p>
-  </div>
-
-  <!-- SAVE / SETTINGS SCREEN -->
-  <div id="screen-save" class="screen">
-    <div class="save-section">
-      <h3>Export Save</h3>
-      <p>Copy this code and keep it somewhere safe. Use it to restore your progress after a reinstall.</p>
-      <textarea class="save-code" id="save-export-area" readonly placeholder="Tap Export to generate…"></textarea>
-      <button class="btn btn-primary" onclick="SaveSystem.exportAll()">📋 Export &amp; Copy</button>
+      <button class="play" id="startBtn">Start de reddingsactie</button>
+      <div class="best" id="bestStart"></div>
     </div>
 
-    <div class="divider"></div>
-
-    <div class="save-section">
-      <h3>Import Save</h3>
-      <p>Paste your save code below, then tap Import. This will overwrite your current saves.</p>
-      <textarea class="save-code" id="save-import-area" placeholder="Paste save code here…"></textarea>
-      <button class="btn btn-primary" onclick="SaveSystem.importAll()">📂 Import Save</button>
-    </div>
-
-    <div class="divider"></div>
-
-    <div class="save-section">
-      <h3>Danger Zone</h3>
-      <p>This will permanently delete all your saves across all games.</p>
-      <button class="btn btn-danger" onclick="SaveSystem.deleteAll()">🗑 Delete All Saves</button>
+    <div class="overlay hidden" id="endScreen">
+      <h2 id="endTitle">Dienst voorbij! 🛟</h2>
+      <div class="score-big" id="finalScore">0</div>
+      <p id="endMsg"></p>
+      <div class="best" id="bestEnd"></div>
+      <button class="play" id="againBtn">Nog een keer!</button>
     </div>
   </div>
 
-  <!-- ACHIEVEMENTS SCREEN -->
-  <div id="screen-achievements" class="screen">
-    <div id="achievements-list"></div>
-  </div>
-
-  <!-- SETTINGS SCREEN -->
-  <div id="screen-settings" class="screen">
-    <div id="settings-list"></div>
-  </div>
-
-  <!-- GAME SCREENS (injected by each game module) -->
-  <div id="screen-clicker" class="screen"></div>
-  <div id="screen-dungeon" class="screen"></div>
-  <div id="screen-puzzle" class="screen"></div>
-
-  <!-- TOAST CONTAINER -->
-  <div id="toast-container"></div>
-
-  <!-- MODAL OVERLAY -->
-  <div id="modal-overlay">
-    <div class="modal">
-      <div class="modal-title" id="modal-title"></div>
-      <div class="modal-body"  id="modal-body"></div>
-      <div class="modal-actions" id="modal-actions"></div>
-    </div>
-  </div>
+  <div class="foot">Een kerstverrassing 🎄 · SRO zwembaden</div>
 </div>
 
-<script src="js/core.js"></script>
-<script src="js/game-clicker.js"></script>
-<script src="js/game-dungeon.js"></script>
-<script src="js/game-puzzle.js"></script>
-<script src="js/sw-register.js"></script>
+<script>
+(function(){
+  "use strict";
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  const scoreEl = document.getElementById('score');
+  const comboEl = document.getElementById('combo');
+  const livesEl = document.getElementById('lives');
+  const startScreen = document.getElementById('startScreen');
+  const endScreen = document.getElementById('endScreen');
+  const startBtn = document.getElementById('startBtn');
+  const againBtn = document.getElementById('againBtn');
+  const finalScore = document.getElementById('finalScore');
+  const endTitle = document.getElementById('endTitle');
+  const endMsg = document.getElementById('endMsg');
+  const bestStart = document.getElementById('bestStart');
+  const bestEnd = document.getElementById('bestEnd');
+  const stage = document.getElementById('stage');
+
+  let W = 0, H = 0, DPR = 1;
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = stage.clientWidth; H = stage.clientHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+
+  // ---- persistent best ----
+  const BEST_KEY = 'sro_xmas_best';
+  function getBest(){ return parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; }
+  function setBest(v){ try{ localStorage.setItem(BEST_KEY, String(v)); }catch(e){} }
+
+  // ---- tiny sound (WebAudio) ----
+  let AC = null;
+  function beep(freq, dur, type, vol){
+    try{
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      g.gain.value = (vol==null?0.08:vol);
+      o.connect(g); g.connect(AC.destination);
+      const t = AC.currentTime;
+      g.gain.setValueAtTime(g.gain.value, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.start(t); o.stop(t + dur);
+    }catch(e){}
+  }
+  const sndSave = ()=>{ beep(660,0.09,'sine',0.09); setTimeout(()=>beep(990,0.11,'sine',0.09),70); };
+  const sndShark = ()=>{ beep(140,0.28,'sawtooth',0.12); };
+  const sndMiss = ()=>{ beep(200,0.18,'triangle',0.1); };
+  const sndGift = ()=>{ beep(784,0.08,'square',0.07); setTimeout(()=>beep(1046,0.08,'square',0.07),60); setTimeout(()=>beep(1318,0.12,'square',0.07),120); };
+
+  // ---- game state ----
+  let state = 'start';            // start | play | over
+  let entities = [];
+  let snow = [];
+  let score = 0, lives = 3, combo = 1, saved = 0;
+  let spawnTimer = 0, elapsed = 0;
+  let lastTs = 0, shake = 0, paused = false;
+  const MAX_LIVES = 5;
+  let ripples = [];
+  let floats = [];               // floating score text
+
+  const R = 38;                  // base entity radius (css px)
+
+  function reset(){
+    entities = []; ripples = []; floats = [];
+    score = 0; lives = 3; combo = 1; saved = 0;
+    spawnTimer = 0; elapsed = 0; shake = 0;
+    updateHud();
+  }
+
+  function initSnow(){
+    snow = [];
+    const n = 70;
+    for(let i=0;i<n;i++){
+      snow.push({ x:Math.random(), y:Math.random(), r:1+Math.random()*2.5, s:0.015+Math.random()*0.03, d:Math.random()*Math.PI*2 });
+    }
+  }
+
+  function updateHud(){
+    scoreEl.textContent = score;
+    comboEl.textContent = 'x' + combo;
+    livesEl.textContent = '❤'.repeat(Math.max(0,lives)) || '—';
+  }
+
+  // difficulty scales with elapsed time
+  function spawnInterval(){ return Math.max(0.42, 1.15 - elapsed*0.012); }
+  function entityLife(){ return Math.max(1.25, 2.4 - elapsed*0.012); }
+
+  function spawn(){
+    const margin = R + 14;
+    const x = margin + Math.random()*(W - margin*2);
+    const y = margin + 10 + Math.random()*(H - margin*2 - 10);
+    // overlap check
+    for(const e of entities){
+      if(Math.hypot(e.x-x, e.y-y) < R*2.1) return; // skip, try next tick
+    }
+    // type weighting: more sharks over time, occasional gift
+    let roll = Math.random();
+    let type;
+    const sharkChance = Math.min(0.42, 0.18 + elapsed*0.004);
+    if(roll < 0.05) type = 'gift';
+    else if(roll < 0.05 + sharkChance) type = 'shark';
+    else type = 'kid';
+    entities.push({ x, y, type, t:0, life:entityLife(), dead:false, hit:false, wob:Math.random()*Math.PI*2 });
+  }
+
+  function addFloat(x,y,txt,col){ floats.push({x,y,txt,col,t:0}); }
+  function addRipple(x,y,col){ ripples.push({x,y,r:R*0.4,col,t:0}); }
+
+  function loseLife(){
+    lives--; combo = 1; updateHud();
+    if(lives<=0) gameOver();
+  }
+
+  function gameOver(){
+    state='over';
+    const best = getBest();
+    let rec = false;
+    if(score>best){ setBest(score); rec = true; bestEnd.textContent='🏆 Nieuw record!'; }
+    else bestEnd.textContent='Record: '+best;
+    finalScore.textContent = score;
+    endTitle.textContent = rec ? 'Nieuw record! 🏆' : 'Dienst voorbij! 🛟';
+    endMsg.textContent = saved+' kindjes gered. '+flavor(score);
+    endScreen.classList.remove('hidden');
+  }
+  function flavor(s){
+    if(s>=1500) return 'Jij bent de held van het zwembad! 🎄';
+    if(s>=800)  return 'Topredder — Sinterklaas zou trots zijn!';
+    if(s>=350)  return 'Lekker bezig, badmeester!';
+    return 'Volgende keer meer kindjes redden!';
+  }
+
+  // ---- input ----
+  function pointer(ev){
+    if(state!=='play') return;
+    const rect = cv.getBoundingClientRect();
+    const px = (ev.touches?ev.touches[0].clientX:ev.clientX) - rect.left;
+    const py = (ev.touches?ev.touches[0].clientY:ev.clientY) - rect.top;
+    // hit test topmost (last drawn) first
+    for(let i=entities.length-1;i>=0;i--){
+      const e = entities[i];
+      if(e.dead||e.hit) continue;
+      const sc = popScale(e);
+      if(sc<0.35) continue;
+      if(Math.hypot(e.x-px, e.y-py) <= R*sc + 6){
+        tap(e);
+        return;
+      }
+    }
+  }
+  function tap(e){
+    e.hit = true;
+    if(e.type==='kid'){
+      saved++;
+      const gain = 10*combo;
+      score += gain;
+      combo = Math.min(9, combo+1);
+      addFloat(e.x, e.y, '+'+gain, '#8ef0b0');
+      addRipple(e.x,e.y,'#8ef0b0'); sndSave();
+      e.ttl = 0.5; e.won = true;
+    } else if(e.type==='gift'){
+      if(lives < MAX_LIVES){            // hurt? a gift patches you up
+        lives++;
+        addFloat(e.x, e.y, '+1 ❤', '#ff8fa0');
+      } else {                          // already full → bonus points
+        score += 50;
+        addFloat(e.x, e.y, '+50 🎁', '#ffd36b');
+      }
+      addRipple(e.x,e.y,'#ffd36b'); sndGift();
+      e.ttl = 0.5; e.won = true;
+    } else { // shark
+      score = Math.max(0, score-30);
+      addFloat(e.x, e.y, '🦈 au!', '#ff9aa6');
+      addRipple(e.x,e.y,'#ff5d6c'); sndShark();
+      e.ttl = 0.4; e.won = false;
+      shake = 12;
+      stage.classList.add('flash'); setTimeout(()=>stage.classList.remove('flash'),400);
+      loseLife();
+    }
+    updateHud();
+  }
+  cv.addEventListener('mousedown', pointer);
+  cv.addEventListener('touchstart', (e)=>{ e.preventDefault(); pointer(e); }, {passive:false});
+
+  // emerge/submerge scale curve
+  function popScale(e){
+    const p = e.t / e.life;        // 0..1
+    const up = 0.18, down = 0.82;  // rise / sink thresholds
+    if(p < up) return e.t/(e.life*up);
+    if(p > down) return (1-p)/(1-down);
+    return 1;
+  }
+
+  // ---- update ----
+  function update(dt){
+    elapsed += dt;
+    if(shake > 0) shake = Math.max(0, shake - dt*45);
+    // snow always
+    for(const f of snow){
+      f.y += f.s*dt*0.5 + 0.0007*dt;
+      f.x += Math.sin(f.d + elapsed*0.5)*0.0006;
+      f.d += dt*0.4;
+      if(f.y>1.05){ f.y=-0.05; f.x=Math.random(); }
+    }
+    if(state!=='play'){ return; }
+
+    spawnTimer -= dt;
+    if(spawnTimer<=0){ spawn(); spawnTimer = spawnInterval(); }
+
+    for(const e of entities){
+      e.t += dt;
+      e.wob += dt*4;
+      if(e.hit){
+        e.ttl -= dt;
+        if(e.ttl<=0) e.dead = true;
+        continue;
+      }
+      if(e.t >= e.life){
+        e.dead = true;
+        if(e.type==='kid'){ // drowned!
+          combo = 1;
+          addFloat(e.x, e.y, 'verdronken!', '#ff9aa6'); sndMiss();
+          loseLife();
+        }
+      }
+    }
+    entities = entities.filter(e=>!e.dead);
+
+    for(const r of ripples){ r.t += dt; r.r += dt*90; }
+    ripples = ripples.filter(r=>r.t<0.6);
+    for(const f of floats){ f.t += dt; f.y -= dt*34; }
+    floats = floats.filter(f=>f.t<0.9);
+  }
+
+  // ---- draw ----
+  function drawPool(){
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#17628f'); g.addColorStop(1,'#0a3254');
+    ctx.fillStyle = g; ctx.fillRect(-20,-20,W+40,H+40);
+    // lane lines
+    ctx.save(); ctx.globalAlpha=0.10; ctx.strokeStyle='#eaf6ff'; ctx.lineWidth=2;
+    const lanes = 5;
+    for(let i=1;i<lanes;i++){
+      const y = H*i/lanes;
+      ctx.beginPath();
+      for(let x=0;x<=W;x+=12){ ctx.lineTo(x, y + Math.sin(x*0.05 + elapsed*1.3 + i)*3); }
+      ctx.stroke();
+    }
+    ctx.restore();
+    // shimmer
+    ctx.save(); ctx.globalAlpha=0.06; ctx.fillStyle='#ffffff';
+    for(let i=0;i<22;i++){
+      const x=(i*83.7 % W), y=((i*131.3 + elapsed*18)% H);
+      ctx.beginPath(); ctx.ellipse(x,y,16,4,0,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawRipples(){
+    for(const r of ripples){
+      ctx.save();
+      ctx.globalAlpha = (1-r.t/0.6)*0.6;
+      ctx.strokeStyle = r.col; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.arc(r.x,r.y,r.r,0,Math.PI*2); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawEntity(e){
+    const sc = popScale(e);
+    if(sc<=0.02) return;
+    const r = R*sc;
+    const bob = Math.sin(e.wob)*2*sc;
+    const x = e.x, y = e.y + bob;
+
+    // water hole / shadow
+    ctx.save();
+    ctx.globalAlpha = 0.28*sc;
+    ctx.fillStyle = '#05233d';
+    ctx.beginPath(); ctx.ellipse(x, y+r*0.55, r*1.05, r*0.42, 0, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(x,y);
+    const em = `${Math.round(60*sc)}px serif`;
+
+    if(e.type==='kid'){
+      // panic splash arcs
+      if(!e.hit){
+        ctx.globalAlpha=0.5; ctx.strokeStyle='#dff3ff'; ctx.lineWidth=2.5*sc;
+        for(let a=0;a<3;a++){ const ang=-0.9+a*0.9; ctx.beginPath();
+          ctx.arc(0, r*0.1, r*0.9, ang-0.2, ang+0.2); ctx.stroke(); }
+        ctx.globalAlpha=1;
+      }
+      ctx.font = em; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(e.hit?'😄':'🧒', 0, -r*0.1);
+      if(sc>0.45) drawSantaHat(r);
+      if(e.hit && e.won){ ctx.font=`${Math.round(26*sc)}px serif`; ctx.fillText('🛟',0,-r*0.9); }
+    } else if(e.type==='gift'){
+      ctx.font = em; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('🎁', 0, -r*0.1);
+    } else { // shark
+      ctx.globalAlpha=0.35; ctx.fillStyle='#07314f';
+      ctx.beginPath(); ctx.arc(0,0,r*1.1,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
+      ctx.font = em; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('🦈', 0, -r*0.1);
+      if(sc>0.8){
+        ctx.font=`bold 11px system-ui`; ctx.fillStyle='#ff4d5e';
+        ctx.fillText('GYMSHARK', 0, r*0.85);
+      }
+    }
+    ctx.restore();
+  }
+
+  // little santa hat, drawn at the local origin (head is centered near 0,0)
+  function drawSantaHat(r){
+    ctx.save();
+    ctx.rotate(-0.12);
+    const hy = -r*0.72;              // brim height (sits on top of the head)
+    // cone
+    ctx.fillStyle = '#d6263a';
+    ctx.beginPath();
+    ctx.moveTo(-r*0.46, hy);
+    ctx.quadraticCurveTo(-r*0.05, -r*1.5, r*0.6, -r*1.16);
+    ctx.quadraticCurveTo(r*0.1, -r*0.95, -r*0.46, hy);
+    ctx.closePath(); ctx.fill();
+    // fluffy brim
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(0, hy, r*0.52, r*0.16, 0, 0, Math.PI*2); ctx.fill();
+    // pompom
+    ctx.beginPath(); ctx.arc(r*0.62, -r*1.14, r*0.15, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFloats(){
+    for(const f of floats){
+      ctx.save();
+      ctx.globalAlpha = Math.max(0,1-f.t/0.9);
+      ctx.fillStyle = f.col; ctx.font='bold 18px system-ui';
+      ctx.textAlign='center';
+      ctx.fillText(f.txt, f.x, f.y);
+      ctx.restore();
+    }
+  }
+
+  function drawSnow(){
+    ctx.save(); ctx.fillStyle='#ffffff';
+    for(const f of snow){
+      ctx.globalAlpha = 0.5 + f.r*0.12;
+      ctx.beginPath(); ctx.arc(f.x*W, f.y*H, f.r, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function render(){
+    ctx.clearRect(-20,-20,W+40,H+40);
+    ctx.save();
+    if(shake > 0.2){
+      ctx.translate((Math.random()*2-1)*shake, (Math.random()*2-1)*shake);
+    }
+    drawPool();
+    drawRipples();
+    for(const e of entities) drawEntity(e);
+    drawFloats();
+    ctx.restore();
+    drawSnow();   // snow stays steady, outside the shake
+  }
+
+  function loop(ts){
+    if(paused){ lastTs = ts; render(); requestAnimationFrame(loop); return; }
+    if(!lastTs) lastTs = ts;
+    let dt = (ts - lastTs)/1000; lastTs = ts;
+    if(dt>0.05) dt = 0.05; // clamp
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // auto-pause when the tab is hidden so no kids drown while you're away
+  document.addEventListener('visibilitychange', ()=>{ paused = document.hidden; lastTs = 0; });
+
+  // ---- flow ----
+  function startGame(){
+    resize();
+    reset();
+    state='play';
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+    try{ if(AC && AC.state==='suspended') AC.resume(); }catch(e){}
+    beep(523,0.08,'sine',0.06);
+  }
+
+  startBtn.addEventListener('click', startGame);
+  againBtn.addEventListener('click', startGame);
+
+  function showBest(){
+    const b = getBest();
+    bestStart.textContent = b>0 ? ('Record: '+b) : '';
+  }
+
+  // init
+  resize(); initSnow(); showBest(); updateHud();
+  requestAnimationFrame(loop);
+
+  // register service worker
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  }
+})();
+</script>
 </body>
 </html>
