@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v8: SRO Kerst Reddingsactie — fix CEO Tabitha suit (visible, slim shoulders), swap promo/reward cards 🎄 -->
+<!-- v9: SRO Kerst Reddingsactie — hard-reset: isolate clear steps so cache+storage always wiped 🎄 -->
 <html lang="nl">
 <head>
 <meta charset="utf-8">
@@ -514,17 +514,20 @@
     const btn=ev.currentTarget;
     if(!confirm('Hard reset: cache, service worker en opgeslagen record wissen en opnieuw laden?')) return;
     btn.textContent='⏳ Resetten…'; btn.disabled=true;
+    // each step isolated so one failure can't skip the others
     try{
       if('serviceWorker' in navigator){
         const regs=await navigator.serviceWorker.getRegistrations();
         await Promise.all(regs.map(r=>r.unregister()));
       }
+    }catch(e){}
+    try{
       if('caches' in window){
         const keys=await caches.keys();
         await Promise.all(keys.map(k=>caches.delete(k)));
       }
-      try{ localStorage.clear(); }catch(e){}
     }catch(e){}
+    try{ localStorage.clear(); }catch(e){}
     location.reload();
   });
 
