@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v1: SRO Kerst Reddingsactie — rescue the kids, dodge the Gymsharks 🎄 -->
+<!-- v2: SRO Kerst Reddingsactie — santa-hat kids, gift heart-restore, screen shake, auto-pause 🎄 -->
 <html lang="nl">
 <head>
 <meta charset="utf-8">
@@ -186,7 +186,8 @@
   let snow = [];
   let score = 0, lives = 3, combo = 1, saved = 0;
   let spawnTimer = 0, elapsed = 0;
-  let lastTs = 0;
+  let lastTs = 0, shake = 0, paused = false;
+  const MAX_LIVES = 5;
   let ripples = [];
   let floats = [];               // floating score text
 
@@ -195,7 +196,7 @@
   function reset(){
     entities = []; ripples = []; floats = [];
     score = 0; lives = 3; combo = 1; saved = 0;
-    spawnTimer = 0; elapsed = 0;
+    spawnTimer = 0; elapsed = 0; shake = 0;
     updateHud();
   }
 
@@ -290,9 +291,13 @@
       addRipple(e.x,e.y,'#8ef0b0'); sndSave();
       e.ttl = 0.5; e.won = true;
     } else if(e.type==='gift'){
-      const gain = 50;
-      score += gain;
-      addFloat(e.x, e.y, '+'+gain+' 🎁', '#ffd36b');
+      if(lives < MAX_LIVES){            // hurt? a gift patches you up
+        lives++;
+        addFloat(e.x, e.y, '+1 ❤', '#ff8fa0');
+      } else {                          // already full → bonus points
+        score += 50;
+        addFloat(e.x, e.y, '+50 🎁', '#ffd36b');
+      }
       addRipple(e.x,e.y,'#ffd36b'); sndGift();
       e.ttl = 0.5; e.won = true;
     } else { // shark
@@ -300,6 +305,7 @@
       addFloat(e.x, e.y, '🦈 au!', '#ff9aa6');
       addRipple(e.x,e.y,'#ff5d6c'); sndShark();
       e.ttl = 0.4; e.won = false;
+      shake = 12;
       stage.classList.add('flash'); setTimeout(()=>stage.classList.remove('flash'),400);
       loseLife();
     }
@@ -320,6 +326,7 @@
   // ---- update ----
   function update(dt){
     elapsed += dt;
+    if(shake > 0) shake = Math.max(0, shake - dt*45);
     // snow always
     for(const f of snow){
       f.y += f.s*dt*0.5 + 0.0007*dt;
@@ -361,7 +368,7 @@
   function drawPool(){
     const g = ctx.createLinearGradient(0,0,0,H);
     g.addColorStop(0,'#17628f'); g.addColorStop(1,'#0a3254');
-    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = g; ctx.fillRect(-20,-20,W+40,H+40);
     // lane lines
     ctx.save(); ctx.globalAlpha=0.10; ctx.strokeStyle='#eaf6ff'; ctx.lineWidth=2;
     const lanes = 5;
@@ -419,6 +426,7 @@
       }
       ctx.font = em; ctx.textAlign='center'; ctx.textBaseline='middle';
       ctx.fillText(e.hit?'😄':'🧒', 0, -r*0.1);
+      if(sc>0.45) drawSantaHat(r);
       if(e.hit && e.won){ ctx.font=`${Math.round(26*sc)}px serif`; ctx.fillText('🛟',0,-r*0.9); }
     } else if(e.type==='gift'){
       ctx.font = em; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -433,6 +441,26 @@
         ctx.fillText('GYMSHARK', 0, r*0.85);
       }
     }
+    ctx.restore();
+  }
+
+  // little santa hat, drawn at the local origin (head is centered near 0,0)
+  function drawSantaHat(r){
+    ctx.save();
+    ctx.rotate(-0.12);
+    const hy = -r*0.72;              // brim height (sits on top of the head)
+    // cone
+    ctx.fillStyle = '#d6263a';
+    ctx.beginPath();
+    ctx.moveTo(-r*0.46, hy);
+    ctx.quadraticCurveTo(-r*0.05, -r*1.5, r*0.6, -r*1.16);
+    ctx.quadraticCurveTo(r*0.1, -r*0.95, -r*0.46, hy);
+    ctx.closePath(); ctx.fill();
+    // fluffy brim
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(0, hy, r*0.52, r*0.16, 0, 0, Math.PI*2); ctx.fill();
+    // pompom
+    ctx.beginPath(); ctx.arc(r*0.62, -r*1.14, r*0.15, 0, Math.PI*2); ctx.fill();
     ctx.restore();
   }
 
@@ -457,15 +485,21 @@
   }
 
   function render(){
-    ctx.clearRect(0,0,W,H);
+    ctx.clearRect(-20,-20,W+40,H+40);
+    ctx.save();
+    if(shake > 0.2){
+      ctx.translate((Math.random()*2-1)*shake, (Math.random()*2-1)*shake);
+    }
     drawPool();
     drawRipples();
     for(const e of entities) drawEntity(e);
     drawFloats();
-    drawSnow();
+    ctx.restore();
+    drawSnow();   // snow stays steady, outside the shake
   }
 
   function loop(ts){
+    if(paused){ lastTs = ts; render(); requestAnimationFrame(loop); return; }
     if(!lastTs) lastTs = ts;
     let dt = (ts - lastTs)/1000; lastTs = ts;
     if(dt>0.05) dt = 0.05; // clamp
@@ -473,6 +507,9 @@
     render();
     requestAnimationFrame(loop);
   }
+
+  // auto-pause when the tab is hidden so no kids drown while you're away
+  document.addEventListener('visibilitychange', ()=>{ paused = document.hidden; lastTs = 0; });
 
   // ---- flow ----
   function startGame(){
