@@ -2,10 +2,10 @@
 
 Een kleine kerstverrassing: een simpel, leuk browsergame in SRO-/zwembadstijl.
 
-**Red de kindjes** die dreigen te verdrinken in het SRO-zwembad door ze aan te
-tikken — maar **pas op voor de Gymsharks!** Tik je een haai aan (of laat je een
-kindje verdrinken), dan kost dat een hartje. Vang 🎁 cadeautjes voor bonuspunten
-en bouw een combo op door achter elkaar te redden.
+Badjuf **Tabitha** heeft jouw hulp nodig! **Red zo veel mogelijk kindjes** in
+**60 seconden** door ze aan te tikken — maar **raak géén haai aan**, want dan is
+het meteen voorbij. Haal je de 60 seconden? Dan krijg je je beloning via de
+QR-code.
 
 ## Spelen
 
@@ -14,12 +14,15 @@ desktop (klikken) en mobiel (tikken), en is te installeren als app (PWA) zodat
 het ook offline werkt.
 
 - 🧒 **Tik** = kindje redden (+punten, combo stijgt)
-- 🦈 **Gymshark** = níet aanraken (−punten, −hartje)
-- 🎁 **Cadeautje** = bonuspunten
-- ❤❤❤ Drie levens — hou het zwembad veilig zo lang mogelijk!
+- 🦈 **Haai** = níet aanraken — één tik en de dienst is voorbij!
+- ⏱️ **60 seconden** — overleef de dienst en red zo veel mogelijk kindjes
+- 🎉 Haal de finish en je krijgt de beloning via de QR-code
 
 ## Techniek
 
 Volledig buildless: één `index.html` met canvas + vanilla JS, een service worker
 (`sw.js`) voor offline gebruik, een web-app-manifest en een SVG-icoon. Geen
-dependencies, geen buildstap.
+dependencies, geen buildstap. Tabitha is een inline SVG-illustratie.
+
+> De SRO-huisstijl (logo en kleuren) is hier benaderd met een oranje SRO-wordmark.
+> Voor een exacte match kan het officiële logo/kleurpalet worden ingevoegd.
