@@ -1,40 +1,25 @@
-# Mini Game Hub
+# 🎄 SRO Kerst Reddingsactie
 
-Offline idle games (Cookie Clicker + Idle Dungeon) in a single web app. Plays in any mobile browser, installs to the home screen, and works offline. Progress saves automatically in the browser.
+Een kleine kerstverrassing: een simpel, leuk browsergame in SRO-/zwembadstijl.
 
-## Play it on your phone via GitHub Pages
+**Red de kindjes** die dreigen te verdrinken in het SRO-zwembad door ze aan te
+tikken — maar **pas op voor de Gymsharks!** Tik je een haai aan (of laat je een
+kindje verdrinken), dan kost dat een hartje. Vang 🎁 cadeautjes voor bonuspunten
+en bouw een combo op door achter elkaar te redden.
 
-1. Go to https://github.com and sign in (create a free account if needed).
-2. Click **New repository**. Name it e.g. `game-hub`, set it **Public**, click **Create repository**.
-3. On the new repo page click **Add file → Upload files**, then drag in these files from this folder:
-   - `index.html`
-   - `manifest.json`
-   - `sw.js`
-   - `icon.svg`
-   Click **Commit changes**.
-4. Go to **Settings → Pages**. Under **Build and deployment → Source**, choose **Deploy from a branch**. Pick branch **main** and folder **/ (root)**. Click **Save**.
-5. Wait ~1 minute, then refresh. Pages shows your live URL, like:
-   `https://YOURNAME.github.io/game-hub/`
-6. Open that URL on your phone in **Chrome (Android)** or **Safari (iOS)**.
+## Spelen
 
-### Make it feel like an app
-- **Android/Chrome:** tap the **⋮** menu → **Add to Home screen** (or **Install app**).
-- **iOS/Safari:** tap **Share** → **Add to Home Screen**.
+Open `index.html` in een browser, of ga naar de GitHub Pages-site. Werkt op
+desktop (klikken) en mobiel (tikken), en is te installeren als app (PWA) zodat
+het ook offline werkt.
 
-It then launches full-screen with no browser bar, and works with no internet connection.
+- 🧒 **Tik** = kindje redden (+punten, combo stijgt)
+- 🦈 **Gymshark** = níet aanraken (−punten, −hartje)
+- 🎁 **Cadeautje** = bonuspunten
+- ❤❤❤ Drie levens — hou het zwembad veilig zo lang mogelijk!
 
-## Why this fixes the APK problems
-Hosting on Pages and playing in a real browser removes the AppsGeyser wrapper, so:
-- **No ads** (those came from AppsGeyser's free tier).
-- **Emoji render correctly** (the APK WebView had no emoji font → question marks).
-- **Correct dark background and progress bars** (real browsers render the CSS properly).
+## Techniek
 
-## Saving progress
-- Progress is stored in the browser's `localStorage` and **persists after you close the tab** — it is only lost if you clear the site's data or use private/incognito mode.
-- For a backup (e.g. switching phones), use **Save / Load → Export** in the app to copy a save code, and **Import** to restore it.
-
-## Updating the game later
-Re-upload a changed `index.html`, and bump the `CACHE` name in `sw.js` (e.g. `-v2` → `-v3`) so installed copies fetch the new version.
-
-## Note on AppsGeyser
-`index.html` still works as a standalone single file if you ever package it again — the manifest/service-worker just add the installable/offline niceties on a real host and are safely ignored otherwise.
+Volledig buildless: één `index.html` met canvas + vanilla JS, een service worker
+(`sw.js`) voor offline gebruik, een web-app-manifest en een SVG-icoon. Geen
+dependencies, geen buildstap.
