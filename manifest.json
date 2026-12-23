@@ -1,7 +1,7 @@
 {
   "name": "SRO Kerst Reddingsactie",
   "short_name": "Kerstredding",
-  "description": "Red de kindjes in het SRO-zwembad en pas op voor de Gymsharks! Een kerstverrassing.",
+  "description": "Red de kindjes in het SRO-zwembad in 60 seconden en raak geen haai aan! Een kerstverrassing.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
